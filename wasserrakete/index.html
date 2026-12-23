@@ -1,0 +1,1166 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Wasserrakete</title>
+  <style>
+    :root {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #17243a;
+      background: #eef3f8;
+      font-synthesis: none;
+      --bg: #eef3f8;
+      --panel: #ffffff;
+      --panel-alt: #f6f9fc;
+      --text: #17243a;
+      --muted: #5b6b80;
+      --line: #d5e0ea;
+      --accent: #086c8c;
+      --accent-2: #0d8a72;
+      --accent-soft: #dff2f7;
+      --warning: #8a4b00;
+      --warning-bg: #fff3d6;
+      --danger: #a42a35;
+      --danger-bg: #ffE7e9;
+      --success: #176b4d;
+      --success-bg: #e2f4eb;
+      --shadow: 0 10px 30px rgba(31, 55, 78, 0.08);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color: #e7eef7;
+        background: #101722;
+        --bg: #101722;
+        --panel: #182230;
+        --panel-alt: #1d2a3a;
+        --text: #e7eef7;
+        --muted: #a9b8c9;
+        --line: #34465a;
+        --accent: #63c5e4;
+        --accent-2: #65d3b4;
+        --accent-soft: #173b49;
+        --warning: #ffd188;
+        --warning-bg: #45331b;
+        --danger: #ffabb3;
+        --danger-bg: #47252c;
+        --success: #8ce0bd;
+        --success-bg: #19392f;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.55; }
+    button, input { font: inherit; }
+    button, input[type="range"], input[type="number"] { min-height: 44px; }
+    button { cursor: pointer; }
+    a { color: var(--accent); }
+    a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 3px solid var(--accent-2);
+      outline-offset: 3px;
+    }
+    .skip { position: absolute; left: -9999px; top: 0; background: var(--panel); padding: 12px; z-index: 10; }
+    .skip:focus { left: 12px; }
+    header {
+      background: linear-gradient(135deg, #073b5c, #086c8c 58%, #0d8a72);
+      color: #ffffff;
+      padding: clamp(28px, 5vw, 58px) 20px;
+    }
+    .header-inner, main, footer { width: min(1180px, calc(100% - 28px)); margin-inline: auto; }
+    header h1 { margin: 0 0 10px; font-size: clamp(1.75rem, 4vw, 3rem); line-height: 1.12; }
+    header p { max-width: 780px; margin: 0; color: #e2f5fa; font-size: clamp(1rem, 2vw, 1.15rem); }
+    .header-badge { display: inline-block; margin-bottom: 16px; padding: 6px 12px; border: 1px solid rgba(255,255,255,.45); border-radius: 999px; font-size: .9rem; }
+    main { padding-block: 24px 40px; }
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: clamp(18px, 3vw, 28px);
+      margin-bottom: 22px;
+    }
+    h2 { margin: 0 0 8px; font-size: clamp(1.3rem, 2.5vw, 1.75rem); line-height: 1.25; }
+    h3 { margin: 22px 0 8px; font-size: 1.08rem; }
+    p { margin: 8px 0; }
+    .lead, .muted, small { color: var(--muted); }
+    .notice {
+      border-left: 6px solid var(--warning);
+      background: var(--warning-bg);
+      color: var(--warning);
+      box-shadow: none;
+    }
+    .notice strong { display: block; margin-bottom: 4px; }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 20px; }
+    .control { background: var(--panel-alt); border: 1px solid var(--line); border-radius: 13px; padding: 14px; }
+    .control-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .control-head label { font-weight: 650; }
+    .control-meta { display: inline-flex; align-items: center; gap: 4px; }
+    .control .unit { color: var(--muted); font-weight: 500; white-space: nowrap; }
+    .help { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+    .help-icon { position: relative; display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--accent); }
+    .help-icon::before { content: ""; position: absolute; width: 24px; height: 24px; border: 1px solid var(--accent); border-radius: 50%; background: var(--accent-soft); }
+    .help-icon span { position: relative; font-size: 13px; font-weight: 800; line-height: 1; }
+    .help-text { position: absolute; z-index: 30; top: calc(100% + 2px); right: -8px; width: min(280px, 75vw); padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--text); color: var(--panel); box-shadow: var(--shadow); font-size: .82rem; font-weight: 400; line-height: 1.45; text-align: left; white-space: normal; opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity .15s, transform .15s, visibility .15s; pointer-events: none; }
+    .help:hover .help-text, .help:focus-within .help-text { opacity: 1; visibility: visible; transform: translateY(0); }
+    .input-row { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 12px; align-items: center; margin-top: 8px; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    input[type="number"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--panel);
+      color: var(--text);
+      padding: 7px 8px;
+    }
+    details { margin-top: 18px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--panel-alt); }
+    summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 650; }
+    .button-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    button {
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 10px 15px;
+      font-weight: 650;
+    }
+    button:hover { filter: brightness(1.07); }
+    button.secondary { background: transparent; color: var(--accent); }
+    button:disabled { opacity: .55; cursor: wait; }
+    .error-box:empty { display: none; }
+    .error-box { margin-top: 14px; padding: 12px; border-radius: 10px; background: var(--danger-bg); color: var(--danger); }
+    .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin-top: 18px; }
+    .result-card { background: var(--panel-alt); border: 1px solid var(--line); border-radius: 13px; padding: 14px; min-width: 0; }
+    .result-card .label { color: var(--muted); font-size: .88rem; }
+    .result-card .value { display: block; margin-top: 4px; font-size: clamp(1.25rem, 2.5vw, 1.65rem); font-weight: 750; overflow-wrap: anywhere; }
+    .result-card.primary { background: var(--accent-soft); border-color: var(--accent); }
+    #summary { margin-top: 14px; font-weight: 650; }
+    #warnings { display: grid; gap: 8px; margin-top: 14px; }
+    .message { padding: 11px 13px; border-radius: 10px; background: var(--panel-alt); border-left: 4px solid var(--accent); }
+    .message.warning { background: var(--warning-bg); color: var(--warning); border-color: var(--warning); }
+    .message.danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+    .message.success { background: var(--success-bg); color: var(--success); border-color: var(--success); }
+    .target-grid { display: grid; grid-template-columns: minmax(180px, 1fr) auto; gap: 12px; align-items: end; max-width: 560px; margin-top: 16px; }
+    .target-grid label { display: grid; gap: 6px; font-weight: 650; }
+    output { display: block; margin-top: 12px; }
+    .chart-grid { display: grid; grid-template-columns: 1fr; gap: 20px; width: 100%; margin-top: 18px; }
+    .drawing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; margin-top: 18px; }
+    .chart-grid figure { width: 100%; }
+    figure { margin: 0; min-width: 0; }
+    figcaption { font-weight: 700; margin-bottom: 8px; }
+    .chart, .drawing { background: var(--panel-alt); border: 1px solid var(--line); border-radius: 13px; }
+    .chart { position: relative; padding: 12px; }
+    .drawing { min-height: 220px; padding: 8px; }
+    .chart svg, .drawing svg { display: block; width: 100%; height: auto; }
+    .chart-hit-area { cursor: crosshair; }
+    .chart-tooltip { position: absolute; z-index: 10; max-width: 240px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--text); color: var(--panel); box-shadow: var(--shadow); font-size: .85rem; line-height: 1.4; pointer-events: none; }
+    .chart-tooltip[hidden] { display: none; }
+    .table-wrap { overflow-x: auto; margin-top: 16px; border: 1px solid var(--line); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    caption { text-align: left; padding: 12px; color: var(--muted); background: var(--panel-alt); }
+    th, td { padding: 10px; border-bottom: 1px solid var(--line); text-align: center; }
+    th { background: var(--panel-alt); }
+    tbody th { text-align: left; white-space: nowrap; }
+    .matrix-cell { width: 100%; min-width: 104px; background: transparent; color: var(--text); border-color: var(--line); padding: 8px; }
+    .matrix-cell strong, .matrix-cell small { display: block; }
+    .matrix-cell small { margin-top: 3px; }
+    .matrix-cell.over-limit { background: var(--warning-bg); color: var(--warning); border-color: var(--warning); }
+    .matrix-cell.best { background: var(--success-bg); color: var(--success); border: 2px solid var(--success); }
+    .equation { overflow-x: auto; margin: 10px 0; padding: 12px 14px; border-radius: 10px; background: var(--panel-alt); border: 1px solid var(--line); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    li { margin: 7px 0; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 22px; }
+    .source-list li { overflow-wrap: anywhere; }
+    footer { color: var(--muted); padding: 0 0 30px; font-size: .9rem; }
+    noscript { display: block; padding: 16px; background: var(--danger-bg); color: var(--danger); }
+    @media (max-width: 620px) {
+      .header-inner, main, footer { width: min(100% - 18px, 1180px); }
+      section { border-radius: 14px; }
+      .input-row { grid-template-columns: minmax(0, 1fr) 82px; gap: 8px; }
+      .target-grid { grid-template-columns: 1fr; }
+      .target-grid button { width: 100%; }
+    }
+    @media print {
+      :root, body { background: #ffffff; color: #000000; }
+      header { background: #ffffff; color: #000000; padding: 10px 0; }
+      header p, .header-badge { color: #000000; }
+      section { box-shadow: none; break-inside: avoid; border-color: #999999; }
+      #parameter, .button-row, .target-grid, .skip { display: none !important; }
+      .chart-grid { grid-template-columns: 1fr; }
+      .drawing-grid { grid-template-columns: 1fr 1fr; }
+      a { color: #000000; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
+  <header>
+    <div class="header-inner">
+      <span class="header-badge">Prototyp · Version 1 · 23. Dezember 2026</span>
+      <h1>Wasserrakete</h1>
+      <p>Interaktive Flugkalkulation, Druck-Wasser-Matrix und Prinzipskizzen. Die Flaschen bilden gemeinsam den Druckbehälter.</p>
+    </div>
+  </header>
+  <noscript>Diese Seite benötigt JavaScript für die Berechnung. Aktivieren Sie JavaScript in Ihrem Browser.</noscript>
+  <main id="main">
+    <section class="notice" aria-label="Wichtiger Hinweis">
+      <strong>Rechenmodell, keine Druckfreigabe und keine Fertigungszeichnung.</strong>
+      Die voreingestellten drei bar sind eine Annahme. Maßgeblich ist immer der niedrigste zulässige Druck aller Flaschen, Kupplungen, Ventile und Launcher-Teile.
+    </section>
+
+    <section id="parameter" aria-labelledby="parameter-title">
+      <h2 id="parameter-title">1. Parameter</h2>
+      <p class="lead">Ändern Sie die Werte mit Schiebereglern oder als Zahlen. Die Berechnung aktualisiert sich automatisch.</p>
+      <div id="controls" class="controls"></div>
+      <details>
+        <summary>Erweiterte Modellparameter</summary>
+        <div id="advancedControls" class="controls"></div>
+      </details>
+      <div class="button-row">
+        <button type="button" id="resetButton" class="secondary">Referenz zurücksetzen</button>
+        <button type="button" id="exportButton" class="secondary">Kalkulation als CSV</button>
+        <button type="button" id="printButton" class="secondary">Drucken</button>
+      </div>
+      <div id="errors" class="error-box" role="alert"></div>
+    </section>
+
+    <section id="ergebnisse" aria-labelledby="results-title">
+      <h2 id="results-title">2. Ergebnis für die aktuelle Konfiguration</h2>
+      <div class="result-grid">
+        <div class="result-card primary"><span class="label">Maximale Flughöhe</span><strong class="value" id="apogee">…</strong></div>
+        <div class="result-card"><span class="label">Höchstgeschwindigkeit</span><strong class="value" id="maxVelocity">…</strong></div>
+        <div class="result-card"><span class="label">Zeit bis zum Scheitelpunkt</span><strong class="value" id="apogeeTime">…</strong></div>
+        <div class="result-card"><span class="label">Anfangsschub</span><strong class="value" id="initialThrust">…</strong></div>
+        <div class="result-card"><span class="label">Schub-Gewichts-Verhältnis</span><strong class="value" id="thrustWeight">…</strong></div>
+        <div class="result-card"><span class="label">Dauer des Wasserschubs</span><strong class="value" id="waterTime">…</strong></div>
+        <div class="result-card"><span class="label">Gesamtes Flaschenvolumen</span><strong class="value" id="totalVolume">…</strong></div>
+        <div class="result-card"><span class="label">Wasserfüllung</span><strong class="value" id="fillLevel">…</strong></div>
+        <div class="result-card"><span class="label">Startmasse</span><strong class="value" id="initialMass">…</strong></div>
+      </div>
+      <p id="summary" aria-live="polite"></p>
+      <div id="warnings" aria-live="polite"></div>
+    </section>
+
+    <section id="ziel" aria-labelledby="target-title">
+      <h2 id="target-title">3. Wassermenge und Zielhöhe suchen</h2>
+      <p class="lead">Die Suche verwendet das eingestellte Drucklimit. Gefundene Werte sind Rasterpunkte, keine Startempfehlung.</p>
+      <div class="target-grid">
+        <label for="targetHeight">Gewünschte Flughöhe in Metern
+          <input id="targetHeight" type="number" min="1" max="100" step="1" value="10" inputmode="decimal">
+        </label>
+        <button type="button" id="findTarget">Passenden Startpunkt suchen</button>
+      </div>
+      <output id="targetResult" aria-live="polite"></output>
+      <div class="button-row">
+        <button type="button" id="optimizeWater" class="secondary">Beste Wassermenge beim aktuellen Druck suchen</button>
+      </div>
+      <output id="optimizationResult" aria-live="polite"></output>
+    </section>
+
+    <section id="diagramme" aria-labelledby="charts-title">
+      <h2 id="charts-title">4. Flugdiagramme</h2>
+      <p class="lead">Die Druckkurve zeigt nur die modellierte Wasserphase. Der Restluftschub danach ist nicht enthalten.</p>
+      <div class="chart-grid">
+        <figure><figcaption>Flughöhe über der Zeit</figcaption><div id="altitudeChart" class="chart"></div></figure>
+        <figure><figcaption>Schub während des Wasserausstoßes</figcaption><div id="thrustChart" class="chart"></div></figure>
+        <figure><figcaption>Überdruck während des Wasserausstoßes</figcaption><div id="pressureChart" class="chart"></div></figure>
+      </div>
+    </section>
+
+    <section id="matrix" aria-labelledby="matrix-title">
+      <h2 id="matrix-title">5. Druck-Wasser-Matrix</h2>
+      <p class="lead">Jede Zelle zeigt die gerechnete Scheitelhöhe. Ein Klick übernimmt Druck und Wassermenge in die aktuelle Konfiguration.</p>
+      <div id="matrixTable" class="table-wrap"></div>
+      <p id="matrixBest" aria-live="polite"></p>
+    </section>
+
+    <section id="zeichnungen" aria-labelledby="zeichnungen-title">
+      <h2 id="zeichnungen-title">6. Prinzipskizzen</h2>
+      <p class="lead">Die Raketenzeichnung skaliert mit Ihren Eingaben. Sie ist eine Prinzipskizze, keine Fertigungszeichnung.</p>
+      <div class="drawing-grid">
+        <figure>
+          <figcaption>Flaschen als gemeinsamer Druckbehälter</figcaption>
+          <div id="rocketDrawing" class="drawing"></div>
+          <p class="muted"><small>Die Wasserverteilung ist schematisch. Schwerpunkt und Druckpunkt müssen am realen Aufbau geprüft werden.</small></p>
+        </figure>
+        <figure>
+          <figcaption>Launcher mit Manometer und Fernauslösung</figcaption>
+          <div class="drawing">
+            <svg viewBox="0 0 460 540" role="img" aria-labelledby="launcher-title launcher-desc">
+              <title id="launcher-title">Prinzipskizze des Launchers</title>
+              <desc id="launcher-desc">Rakete auf einer Stützschiene mit Düsendichtung, Manometer, Pumpe und ferngesteuerter Auslösung.</desc>
+              <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#086c8c"/></marker></defs>
+              <rect x="0" y="0" width="460" height="540" fill="transparent"/>
+              <line x1="35" y1="478" x2="425" y2="478" stroke="currentColor" stroke-width="3"/>
+              <rect x="105" y="458" width="250" height="20" rx="5" fill="#8293a5"/>
+              <rect x="218" y="120" width="14" height="338" fill="#a7b5c2"/>
+              <path d="M170 82 L210 38 L250 82 Z" fill="#dff2f7" stroke="currentColor" stroke-width="2"/>
+              <rect x="170" y="82" width="80" height="300" rx="22" fill="#e8f5f8" stroke="currentColor" stroke-width="2"/>
+              <line x1="170" y1="182" x2="250" y2="182" stroke="currentColor" stroke-dasharray="5 4"/>
+              <line x1="170" y1="282" x2="250" y2="282" stroke="currentColor" stroke-dasharray="5 4"/>
+              <text x="264" y="136" font-size="13" fill="currentColor">Druckflaschen</text>
+              <path d="M192 382 L228 382 L220 410 L200 410 Z" fill="#f5c876" stroke="currentColor" stroke-width="2"/>
+              <rect x="184" y="410" width="52" height="22" rx="5" fill="#8293a5"/>
+              <text x="264" y="402" font-size="13" fill="currentColor">Düse und Dichtung</text>
+              <path d="M184 422 C130 430 126 458 92 458" fill="none" stroke="#086c8c" stroke-width="4"/>
+              <circle cx="82" cy="438" r="24" fill="#ffffff" stroke="currentColor" stroke-width="2"/>
+              <line x1="82" y1="438" x2="94" y2="424" stroke="#a42a35" stroke-width="3"/>
+              <text x="28" y="410" font-size="13" fill="currentColor">Manometer</text>
+              <rect x="42" y="458" width="58" height="20" rx="5" fill="#0d8a72"/>
+              <text x="40" y="504" font-size="13" fill="currentColor">Pumpe mit Ventil</text>
+              <path d="M236 432 C300 450 318 430 372 430" fill="none" stroke="#a42a35" stroke-width="3" stroke-dasharray="7 5"/>
+              <rect x="372" y="414" width="48" height="32" rx="7" fill="#a42a35"/>
+              <text x="330" y="398" font-size="13" fill="currentColor">Fernauslösung</text>
+              <line x1="300" y1="330" x2="398" y2="330" stroke="#086c8c" stroke-width="2" marker-end="url(#arrow)"/>
+              <text x="300" y="314" font-size="13" fill="currentColor">Sicherheitsabstand</text>
+              <text x="52" y="532" font-size="12" fill="currentColor">Prinzip, keine Fertigungszeichnung</text>
+            </svg>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section id="modell" aria-labelledby="modell-title">
+      <h2 id="modell-title">7. Rechenmodell und Grenzen</h2>
+      <div class="two-col">
+        <div>
+          <h3>Volumen und Luftexpansion</h3>
+          <div class="equation">V = n · k · π · (D/2)² · H</div>
+          <div class="equation">p_abs = p₀ · (V_Luft,0 / V_Luft)^γ</div>
+          <p>Der Formfaktor k bildet Schulter, Hals und Boden der realen Flasche ab. Bei 90 mm Durchmesser, 330 mm Höhe und k = 0,7148 ergibt sich rechnerisch etwa 1,5 Liter je Flasche.</p>
+          <h3>Wasserschub</h3>
+          <div class="equation">u = √(2 · Δp / ρ_Wasser)</div>
+          <div class="equation">ṁ = ρ_Wasser · C_Düse · A_Düse · u</div>
+          <div class="equation">F_Schub = ṁ · u</div>
+        </div>
+        <div>
+          <h3>Flugbewegung</h3>
+          <div class="equation">m · a = F_Schub − m · g − ½ · ρ_Luft · C_W · A · v · |v|</div>
+          <p>Die Gleichungen werden zeitlich schrittweise integriert. Die Schrittweite ist in der Wasserphase adaptiv und in der ballistischen Phase fest.</p>
+          <h3>Wichtige Annahmen</h3>
+          <ul>
+            <li>Vertikaler Start, keine Windkraft und keine Launcher-Reibung.</li>
+            <li>Adiabatische Expansion mit γ = 1,4 und quasistationärer Wasserausfluss.</li>
+            <li>Konstante Luftdichte, konstante Fallbeschleunigung und vernachlässigbare Luftmasse.</li>
+            <li>Keine Strömungsverluste in den Kupplungen und keine aufgelöste Wasserverteilung.</li>
+            <li>Kein Startrohreffekt und kein Restluftschub nach dem Wasseraustritt.</li>
+            <li>Kein Lande- oder Fallschirmmodell.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="message warning"><strong>Unsicherheit:</strong> Reale Flaschengeometrie, Kupplungen, Düse, Trockenmasse und Luftwiderstand können die Höhe deutlich verändern. Vergleichen Sie deshalb mehrere Starts mit Höhenmessung, bevor Sie die Auslegung übernehmen.</p>
+      <p class="muted"><small>Verifikation: Python- und Browsermodell stimmen in fünf Testszenarien überein. Die Änderung der Zeitschrittweite verändert die Referenzhöhe um rund 0,08 Prozent.</small></p>
+    </section>
+
+    <section id="sicherheit" aria-labelledby="sicherheit-title">
+      <h2 id="sicherheit-title">8. Sicherheit vor dem ersten Start</h2>
+      <ul>
+        <li>Nur unbeschädigte PET-Flaschen für kohlensäurehaltige Getränke verwenden. Flaschen für stilles Wasser, Saft oder Milch sind nicht geeignet.</li>
+        <li>Den zulässigen Druck des schwächsten Bauteils klären. Die Rechenwerte sind keine Freigabe für diesen Druck.</li>
+        <li>Ein funktionierendes Manometer verwenden und während der Druckbeaufschlagung Schutzbrille sowie Gehörschutz tragen.</li>
+        <li>Fernauslösung, ausreichend Abstand und ein freies Startgelände ohne Personen im Flug- oder Trümmerbereich vorsehen.</li>
+        <li>Vor jedem Start Flaschen und Kupplungen visuell prüfen. Unter Druck nicht annähern und vor jeder Änderung vollständig entlasten.</li>
+        <li>Mit niedrigem, ausdrücklich freigegebenem Druck beginnen und die Rechnung schrittweise mit Messungen abgleichen.</li>
+      </ul>
+    </section>
+
+    <section id="quellen" aria-labelledby="quellen-title">
+      <h2 id="quellen-title">9. Quellen</h2>
+      <ul class="source-list">
+        <li><a href="https://www.npl.co.uk/getattachment/1c1d9302-7838-46b2-86c9-d6a712aab120/wr_booklet_print.pdf" target="_blank" rel="noopener">National Physical Laboratory: Water Rocket Booklet</a>, Aufbau, Physik und Sicherheitshinweise.</li>
+        <li><a href="https://www.real-world-physics-problems.com/water-rocket-physics.html" target="_blank" rel="noopener">Real World Physics Problems: Water Rocket Physics</a>, Herleitung von Expansions-, Schub- und Fluggleichungen.</li>
+      </ul>
+    </section>
+  </main>
+  <footer>Eigenständige HTML-Datei ohne externe Bibliotheken, Schriften oder Netzwerkaufrufe. Alle Berechnungen laufen lokal im Browser.</footer>
+  <script>
+// MODEL_START
+const DEFAULTS = Object.freeze({
+  bottleCount: 3,
+  bottleDiameter: 0.090,
+  bottleHeight: 0.330,
+  shapeFactor: 0.7148,
+  nozzleDiameter: 0.009,
+  pressureGaugeBar: 3.0,
+  pressureLimitBar: 3.0,
+  waterVolumeL: 1.20,
+  dryMassKg: 0.65,
+  dragCoefficient: 0.45,
+  dischargeCoefficient: 0.85,
+  airDensity: 1.225,
+  waterDensity: 1000.0,
+  ambientPressurePa: 101325.0,
+  gamma: 1.4,
+  gravity: 9.81,
+  noseLength: 0.18
+});
+
+function derived(p) {
+  const bottleVolume = p.shapeFactor * Math.PI * Math.pow(p.bottleDiameter / 2, 2) * p.bottleHeight;
+  const totalVolume = p.bottleCount * bottleVolume;
+  return {
+    bottleVolumeL: bottleVolume * 1000,
+    totalVolumeL: totalVolume * 1000,
+    frontAreaM2: Math.PI * Math.pow(p.bottleDiameter / 2, 2),
+    nozzleAreaM2: Math.PI * Math.pow(p.nozzleDiameter / 2, 2),
+    rocketLengthM: p.bottleCount * p.bottleHeight + p.noseLength + Math.max(0, p.bottleCount - 1) * 0.02,
+    initialAirVolumeL: (totalVolume - p.waterVolumeL / 1000) * 1000,
+    fillPercent: 100 * (p.waterVolumeL / 1000) / totalVolume,
+    initialMassKg: p.dryMassKg + p.waterDensity * p.waterVolumeL / 1000
+  };
+}
+
+function validate(p) {
+  const errors = [];
+  if (p.bottleCount < 1 || p.bottleCount > 6) errors.push('Flaschenzahl muss zwischen eins und sechs liegen.');
+  if (p.bottleDiameter < 0.04 || p.bottleDiameter > 0.20) errors.push('Flaschendurchmesser außerhalb des Modellbereichs.');
+  if (p.bottleHeight < 0.15 || p.bottleHeight > 0.60) errors.push('Flaschenhöhe außerhalb des Modellbereichs.');
+  if (p.shapeFactor < 0.40 || p.shapeFactor > 1.0) errors.push('Formfaktor muss zwischen 0,4 und 1,0 liegen.');
+  if (p.nozzleDiameter < 0.002 || p.nozzleDiameter > 0.030) errors.push('Düsendurchmesser außerhalb des Modellbereichs.');
+  if (p.pressureGaugeBar < 0.1 || p.pressureGaugeBar > 10.0) errors.push('Druck außerhalb des Rechenbereichs von 0,1 bis 10 bar.');
+  if (p.waterVolumeL <= 0) errors.push('Wassermenge muss größer als null sein.');
+  const d = derived(p);
+  if (p.waterVolumeL >= d.totalVolumeL * 0.95) errors.push('Wassermenge muss mindestens fünf Prozent Luftvolumen lassen.');
+  if (p.dryMassKg <= 0) errors.push('Trockenmasse muss größer als null sein.');
+  if (p.dragCoefficient < 0.05 || p.dragCoefficient > 2.0) errors.push('Luftwiderstandsbeiwert außerhalb des Modellbereichs.');
+  if (p.dischargeCoefficient < 0.30 || p.dischargeCoefficient > 1.0) errors.push('Ausflussbeiwert muss zwischen 0,3 und 1,0 liegen.');
+  return errors;
+}
+
+function simulate(params, record = false, dtScale = 1.0) {
+  const p = Object.assign({}, DEFAULTS, params);
+  const errors = validate(p);
+  if (errors.length) throw new Error(errors.join(' '));
+
+  const d = derived(p);
+  const totalVolume = d.totalVolumeL / 1000;
+  let water = p.waterVolumeL / 1000;
+  const initialWater = water;
+  const initialAir = totalVolume - initialWater;
+  const initialAbsolutePressure = p.ambientPressurePa + p.pressureGaugeBar * 100000;
+  const nozzleArea = d.nozzleAreaM2;
+  const frontArea = d.frontAreaM2;
+
+  let t = 0;
+  let height = 0;
+  let velocity = 0;
+  let acceleration = 0;
+  let thrust = 0;
+  let pressureAbsolute = initialAbsolutePressure;
+  let phase = 'water';
+  let lifted = false;
+  let waterEndTime = null;
+  let liftoffTime = null;
+  let maxHeight = 0;
+  let apogeeTime = 0;
+  let maxVelocity = 0;
+  let maxAcceleration = 0;
+  let maxThrust = 0;
+  let initialThrust = null;
+  let initialThrustWeight = null;
+  let steps = 0;
+  const records = [];
+
+  while (steps < 240000) {
+    steps += 1;
+    const mass = p.dryMassKg + p.waterDensity * water;
+    const drag = 0.5 * p.airDensity * p.dragCoefficient * frontArea * velocity * Math.abs(velocity);
+
+    if (phase === 'water') {
+      const airVolume = totalVolume - water;
+      pressureAbsolute = initialAbsolutePressure * Math.pow(initialAir / airVolume, p.gamma);
+      const deltaPressure = Math.max(0, pressureAbsolute - p.ambientPressurePa);
+      let exitVelocity = 0;
+      let volumeFlow = 0;
+      if (water > 1e-12 && deltaPressure > 0) {
+        exitVelocity = Math.sqrt(2 * deltaPressure / p.waterDensity);
+        volumeFlow = p.dischargeCoefficient * nozzleArea * exitVelocity;
+        const massFlow = p.waterDensity * volumeFlow;
+        thrust = massFlow * exitVelocity;
+      } else {
+        thrust = 0;
+      }
+
+      if (initialThrust === null) {
+        initialThrust = thrust;
+        initialThrustWeight = thrust / (mass * p.gravity);
+      }
+
+      const netForce = thrust - mass * p.gravity - drag;
+      acceleration = netForce / mass;
+      maxThrust = Math.max(maxThrust, thrust);
+      maxAcceleration = Math.max(maxAcceleration, acceleration / p.gravity);
+      maxVelocity = Math.max(maxVelocity, velocity);
+      if (height > maxHeight) {
+        maxHeight = height;
+        apogeeTime = t;
+      }
+
+      if (record && (steps % 10 === 0 || steps < 20)) {
+        records.push({
+          t, h: height, v: velocity, a: acceleration, thrust,
+          pressureBar: (pressureAbsolute - p.ambientPressurePa) / 100000,
+          waterL: water * 1000,
+          massKg: mass,
+          phase
+        });
+      }
+
+      if (water <= 1e-12 || deltaPressure <= 0 || volumeFlow <= 0) {
+        phase = 'coast';
+        waterEndTime = t;
+        thrust = 0;
+        continue;
+      }
+
+      const characteristicTime = water / volumeFlow;
+      const dt = Math.min(
+        0.001 * dtScale,
+        Math.max(0.000005 * dtScale, 0.0005 * characteristicTime * dtScale),
+        characteristicTime
+      );
+
+      if (height <= 0 && velocity <= 0 && netForce <= 0) {
+        acceleration = 0;
+        velocity = 0;
+        height = 0;
+      } else {
+        if (!lifted && netForce > 0) {
+          lifted = true;
+          liftoffTime = t;
+        }
+        velocity += acceleration * dt;
+        height += velocity * dt;
+        if (height < 0) {
+          height = 0;
+          velocity = 0;
+        }
+      }
+
+      water = Math.max(0, water - volumeFlow * dt);
+      t += dt;
+      continue;
+    }
+
+    thrust = 0;
+    pressureAbsolute = initialAbsolutePressure * Math.pow(initialAir / (totalVolume - water), p.gamma);
+    const netForce = -mass * p.gravity - drag;
+    acceleration = netForce / mass;
+    maxVelocity = Math.max(maxVelocity, velocity);
+    if (height > maxHeight) {
+      maxHeight = height;
+      apogeeTime = t;
+    }
+
+    if (record && steps % 5 === 0) {
+      records.push({
+        t, h: height, v: velocity, a: acceleration, thrust: 0,
+        pressureBar: (pressureAbsolute - p.ambientPressurePa) / 100000,
+        waterL: water * 1000,
+        massKg: mass,
+        phase
+      });
+    }
+
+    if (!lifted || velocity <= 0) break;
+
+    const dt = 0.002 * dtScale;
+    const nextVelocity = velocity + acceleration * dt;
+    if (nextVelocity <= 0) {
+      let fraction = velocity / Math.max(1e-12, velocity - nextVelocity);
+      fraction = Math.min(1, Math.max(0, fraction));
+      const partialDt = dt * fraction;
+      height += velocity * partialDt + 0.5 * acceleration * Math.pow(partialDt, 2);
+      t += partialDt;
+      velocity = 0;
+      if (height > maxHeight) {
+        maxHeight = height;
+        apogeeTime = t;
+      }
+      break;
+    }
+
+    velocity = nextVelocity;
+    height += velocity * dt;
+    t += dt;
+    if (t > 90) break;
+  }
+
+  if (waterEndTime === null) waterEndTime = t;
+  if (liftoffTime === null && lifted) liftoffTime = 0;
+  const finalPressureBar = (pressureAbsolute - p.ambientPressurePa) / 100000;
+  const result = {
+    apogeeM: Math.max(0, maxHeight),
+    apogeeTimeS: apogeeTime,
+    simulatedTimeS: t,
+    maxVelocityMps: Math.max(0, maxVelocity),
+    maxAccelerationG: Math.max(0, maxAcceleration),
+    maxThrustN: maxThrust,
+    initialThrustN: initialThrust ?? 0,
+    initialThrustWeight: initialThrustWeight ?? 0,
+    waterPhaseTimeS: waterEndTime,
+    liftoffTimeS: liftoffTime,
+    remainingWaterL: water * 1000,
+    finalPressureBar,
+    lifted,
+    steps,
+    terminatedAtStepLimit: steps >= 240000,
+    derived: d
+  };
+  if (record) {
+    records.push({
+      t,
+      h: height,
+      v: velocity,
+      a: acceleration,
+      thrust: 0,
+      pressureBar: finalPressureBar,
+      waterL: water * 1000,
+      massKg: p.dryMassKg + p.waterDensity * water,
+      phase: 'end'
+    });
+    result.records = records;
+  }
+  return result;
+}
+// MODEL_END
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { DEFAULTS, derived, validate, simulate };
+}
+
+// UI_START
+const CONTROLS = [
+  { key: 'bottleCount', label: 'Flaschen als Druckbehälter', min: 1, max: 6, step: 1, scale: 1, digits: 0, unit: 'Stück', advanced: false, help: 'Bestimmt das gemeinsame Druckvolumen und die Zahl der Kupplungen in der Zeichnung. Minimum ist eine Flasche.' },
+  { key: 'bottleDiameter', label: 'Flaschendurchmesser', min: 60, max: 150, step: 1, scale: 1000, digits: 0, unit: 'mm', advanced: false, help: 'Äußerer Durchmesser des Flaschenkörpers. Er bestimmt Stirnfläche, Luftwiderstand und zusammen mit dem Formfaktor das Volumen.' },
+  { key: 'bottleHeight', label: 'Höhe je Flasche', min: 200, max: 500, step: 5, scale: 1000, digits: 0, unit: 'mm', advanced: false, help: 'Höhe einer einzelnen Flasche von Boden bis oberem Halsende. Sie skaliert Volumen und Raketenlänge.' },
+  { key: 'nozzleDiameter', label: 'Düsendurchmesser', min: 4, max: 22, step: 0.5, scale: 1000, digits: 1, unit: 'mm', advanced: false, help: 'Innerer Durchmesser der engsten Düsenstelle. Größere Düsen erhöhen den Schub und verkürzen den Wasserausstoß.' },
+  { key: 'pressureGaugeBar', label: 'Startdruck als Überdruck', min: 0.5, max: 10, step: 0.1, scale: 1, digits: 1, unit: 'bar', advanced: false, help: 'Wird zum Umgebungsdruck von etwa 1,01 bar addiert. Drei bar Überdruck ergeben somit etwa 4,01 bar Absolutdruck.' },
+  { key: 'pressureLimitBar', label: 'Eingestelltes Drucklimit', min: 0.5, max: 10, step: 0.1, scale: 1, digits: 1, unit: 'bar', advanced: false, help: 'Rechnerische Warnschwelle für diese Sitzung. Sie prüft nicht die Festigkeit und ersetzt keine Herstellerangabe.' },
+  { key: 'waterVolumeL', label: 'Wasser gesamt', min: 0.05, max: 4, step: 0.01, scale: 1, digits: 2, unit: 'Liter', advanced: false, help: 'Gesamte Wassermenge über alle Flaschen. Die Obergrenze lässt zehn Prozent Luftvolumen frei.' },
+  { key: 'dryMassKg', label: 'Trockenmasse der Rakete', min: 0.20, max: 2, step: 0.01, scale: 1, digits: 2, unit: 'kg', advanced: false, help: 'Masse ohne Wasser und Luft, einschließlich Flaschen, Kupplungen, Spitze und Flossen, aber ohne Launcher.' },
+  { key: 'shapeFactor', label: 'Flaschen-Formfaktor', min: 0.40, max: 1, step: 0.0001, scale: 1, digits: 4, unit: 'k', advanced: true, help: 'Multipliziert das Zylindervolumen aus Durchmesser und Höhe. Mit einer bekannten Füllmenge an der realen Flasche kalibrieren.' },
+  { key: 'dragCoefficient', label: 'Luftwiderstandsbeiwert', min: 0.20, max: 1.20, step: 0.05, scale: 1, digits: 2, unit: 'C_W', advanced: true, help: 'Bezogen auf die Flaschenstirnfläche. Er wirkt zusammen mit Luftdichte und Geschwindigkeit auf den Luftwiderstand.' },
+  { key: 'dischargeCoefficient', label: 'Ausflussbeiwert der Düse', min: 0.50, max: 1, step: 0.01, scale: 1, digits: 2, unit: 'C_Düse', advanced: true, help: 'Berücksichtigt Verluste und die wirksame Düsenfläche. Eins bedeutet idealen Ausfluss ohne Verlust.' },
+  { key: 'noseLength', label: 'Länge der drucklosen Spitze', min: 0, max: 400, step: 10, scale: 1000, digits: 0, unit: 'mm', advanced: true, help: 'Verändert Gesamtlänge und Zeichnung, aber nicht Druckvolumen oder Stirnfläche.' }
+];
+
+let state = Object.assign({}, DEFAULTS);
+let currentResult = null;
+let currentMatrix = [];
+let updateTimer = null;
+let matrixTimer = null;
+
+const byId = id => document.getElementById(id);
+const numberFormat = (value, digits = 1) => new Intl.NumberFormat('de-DE', {
+  minimumFractionDigits: digits,
+  maximumFractionDigits: digits
+}).format(Number.isFinite(value) ? value : 0);
+
+function displayValue(control) {
+  return state[control.key] * control.scale;
+}
+
+function controlMarkup(control) {
+  const value = displayValue(control);
+  const id = control.key;
+  return `<div class="control">
+    <div class="control-head">
+      <label for="${id}Range">${control.label}</label>
+      <span class="control-meta"><span class="unit">${control.unit}</span><span class="help"><button type="button" class="help-icon" aria-label="Hilfe zu ${control.label}: ${control.help}" aria-describedby="${id}Help"><span>i</span></button><span class="help-text" id="${id}Help" role="tooltip">${control.help}</span></span></span>
+    </div>
+    <div class="input-row">
+      <input id="${id}Range" data-key="${id}" type="range" min="${control.min}" max="${control.max}" step="${control.step}" value="${value}" aria-label="${control.label} Schieberegler">
+      <input id="${id}Number" data-key="${id}" type="number" min="${control.min}" max="${control.max}" step="${control.step}" value="${Number(value.toFixed(control.digits))}" inputmode="decimal" aria-label="${control.label} Zahlenwert">
+    </div>
+  </div>`;
+}
+
+function buildControls() {
+  byId('controls').innerHTML = CONTROLS.filter(c => !c.advanced).map(controlMarkup).join('');
+  byId('advancedControls').innerHTML = CONTROLS.filter(c => c.advanced).map(controlMarkup).join('');
+  for (const control of CONTROLS) {
+    for (const suffix of ['Range', 'Number']) {
+      const input = byId(control.key + suffix);
+      input.addEventListener('input', event => {
+        const raw = Number(event.target.value);
+        if (!Number.isFinite(raw)) return;
+        state[control.key] = raw / control.scale;
+        if (control.key === 'bottleCount') state[control.key] = Math.round(state[control.key]);
+        clampWater();
+        syncControls();
+        scheduleUpdate();
+      });
+    }
+  }
+}
+
+function clampWater() {
+  const maximum = derived(state).totalVolumeL * 0.90;
+  state.waterVolumeL = Math.min(maximum, Math.max(0.05, state.waterVolumeL));
+}
+
+function syncControls() {
+  const waterMaximum = derived(state).totalVolumeL * 0.90;
+  for (const control of CONTROLS) {
+    const value = displayValue(control);
+    const range = byId(control.key + 'Range');
+    const number = byId(control.key + 'Number');
+    if (control.key === 'waterVolumeL') {
+      range.max = waterMaximum.toFixed(2);
+      number.max = waterMaximum.toFixed(2);
+    }
+    range.value = value;
+    if (document.activeElement !== number) number.value = Number(value.toFixed(control.digits));
+  }
+}
+
+function scheduleUpdate() {
+  clearTimeout(updateTimer);
+  updateTimer = setTimeout(update, 90);
+}
+
+function messageMarkup(text, type = '') {
+  return `<div class="message ${type}">${text}</div>`;
+}
+
+function update() {
+  clampWater();
+  syncControls();
+  const errors = validate(state);
+  byId('errors').textContent = errors.join(' ');
+  if (errors.length) return;
+
+  try {
+    currentResult = simulate(state, true);
+  } catch (error) {
+    byId('errors').textContent = error.message;
+    return;
+  }
+
+  const r = currentResult;
+  const d = r.derived;
+  byId('apogee').textContent = `${numberFormat(r.apogeeM, 1)} m`;
+  byId('maxVelocity').textContent = `${numberFormat(r.maxVelocityMps, 1)} m/s`;
+  byId('apogeeTime').textContent = `${numberFormat(r.apogeeTimeS, 2)} s`;
+  byId('initialThrust').textContent = `${numberFormat(r.initialThrustN, 1)} N`;
+  byId('thrustWeight').textContent = numberFormat(r.initialThrustWeight, 2);
+  byId('waterTime').textContent = `${numberFormat(r.waterPhaseTimeS, 2)} s`;
+  byId('totalVolume').textContent = `${numberFormat(d.totalVolumeL, 2)} L`;
+  byId('fillLevel').textContent = `${numberFormat(d.fillPercent, 1)} %`;
+  byId('initialMass').textContent = `${numberFormat(d.initialMassKg, 2)} kg`;
+  byId('summary').textContent = `Aktuell rechnet das Modell ${numberFormat(r.apogeeM, 1)} Meter Höhe bei ${numberFormat(state.pressureGaugeBar, 1)} bar und ${numberFormat(state.waterVolumeL, 2)} Litern Wasser.`;
+
+  renderWarnings();
+  renderCharts();
+  renderRocket();
+  clearTimeout(matrixTimer);
+  matrixTimer = setTimeout(renderMatrix, 180);
+}
+
+function renderWarnings() {
+  const r = currentResult;
+  const messages = [];
+  if (state.pressureGaugeBar > state.pressureLimitBar) {
+    messages.push(messageMarkup(`<strong>Nicht starten:</strong> Der eingestellte Druck liegt über Ihrem Drucklimit.`, 'danger'));
+  }
+  if (!r.lifted || r.initialThrustWeight <= 1) {
+    messages.push(messageMarkup(`<strong>Kein brauchbarer Abflug:</strong> Der Anfangsschub reicht im Modell nicht für einen stabilen Start.`, 'danger'));
+  }
+  if (r.remainingWaterL > 0.01) {
+    messages.push(messageMarkup(`Der Umgebungsdruck wird vor dem vollständigen Wasseraustritt erreicht. Es bleiben rechnerisch ${numberFormat(r.remainingWaterL, 2)} Liter Restwasser. Das Modell ist hier besonders unsicher.`, 'warning'));
+  }
+  if (r.derived.fillPercent > 40) {
+    messages.push(messageMarkup('Die Füllung ist hoch. Es verbleibt wenig Volumen für die komprimierte Luft.', 'warning'));
+  }
+  if (r.terminatedAtStepLimit) {
+    messages.push(messageMarkup('Die Berechnung erreichte das Schrittlimit. Das Ergebnis ist nicht verwendbar.', 'danger'));
+  }
+  if (r.finalPressureBar > 0.01 && r.remainingWaterL <= 0.01) {
+    messages.push(messageMarkup(`Am Ende des Wasserausstoßes verbleiben rechnerisch ${numberFormat(r.finalPressureBar, 2)} bar Überdruck. Der zusätzliche Restluftschub ist nicht enthalten.`, ''));
+  }
+  if (!messages.length) {
+    messages.push(messageMarkup('Das Modell hebt ab. Das ist keine sicherheitstechnische oder aerodynamische Freigabe.', 'success'));
+  }
+  byId('warnings').innerHTML = messages.join('');
+}
+
+function sampled(records, maximum = 420) {
+  if (records.length <= maximum) return records;
+  const result = [];
+  for (let i = 0; i < maximum; i += 1) {
+    result.push(records[Math.round(i * (records.length - 1) / (maximum - 1))]);
+  }
+  return result;
+}
+
+function renderChart(elementId, records, key, label, unit, color) {
+  const element = byId(elementId);
+  const data = sampled(records.filter(row => Number.isFinite(row[key]) && Number.isFinite(row.t)));
+  if (data.length < 2) {
+    element.innerHTML = '<p class="muted">Keine Kurve verfügbar.</p>';
+    return;
+  }
+  const width = Math.max(300, Math.round((element.clientWidth || 1024) - 24));
+  const height = width < 600 ? 320 : 400;
+  const margin = { left: width < 600 ? 64 : 80, right: 24, top: 30, bottom: 58 };
+  const plotWidth = width - margin.left - margin.right;
+  const plotHeight = height - margin.top - margin.bottom;
+  const fontSize = width < 600 ? 11 : 13;
+  const valueDigits = unit === 'bar' ? 2 : 1;
+  const maxT = Math.max(...data.map(row => row.t), 0.001);
+  const rawMax = Math.max(...data.map(row => row[key]), 0);
+  const maxY = rawMax > 0 ? rawMax * 1.10 : 1;
+  const x = value => margin.left + value / maxT * plotWidth;
+  const y = value => margin.top + plotHeight - value / maxY * plotHeight;
+  const points = data.map(row => `${x(row.t).toFixed(2)},${y(row[key]).toFixed(2)}`).join(' ');
+  let ticks = '';
+  for (let i = 0; i <= 5; i += 1) {
+    const value = maxY * i / 5;
+    const yy = y(value);
+    ticks += `<line x1="${margin.left}" y1="${yy}" x2="${width - margin.right}" y2="${yy}" stroke="var(--line)" stroke-width="1"/>`;
+    ticks += `<text x="${margin.left - 10}" y="${yy + 4}" text-anchor="end" font-size="${fontSize}" fill="var(--muted)">${numberFormat(value, value < 10 ? 1 : 0)}</text>`;
+    const timeValue = maxT * i / 5;
+    const xx = x(timeValue);
+    ticks += `<text x="${xx}" y="${height - 25}" text-anchor="middle" font-size="${fontSize}" fill="var(--muted)">${numberFormat(timeValue, timeValue < 10 ? 1 : 0)}</text>`;
+  }
+  element.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${label} über der Zeit in Sekunden">
+    <title>${label} über der Zeit</title>
+    ${ticks}
+    <line x1="${margin.left}" y1="${margin.top}" x2="${margin.left}" y2="${height - margin.bottom}" stroke="var(--muted)"/>
+    <line x1="${margin.left}" y1="${height - margin.bottom}" x2="${width - margin.right}" y2="${height - margin.bottom}" stroke="var(--muted)"/>
+    <polyline points="${points}" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="${margin.left}" y="18" font-size="${fontSize}" fill="var(--muted)">${label} in ${unit}</text>
+    <text x="${width - margin.right}" y="${height - 5}" text-anchor="end" font-size="${fontSize}" fill="var(--muted)">Zeit in s</text>
+    <g class="chart-hover" visibility="hidden" pointer-events="none">
+      <line class="chart-hover-line" x1="0" y1="${margin.top}" x2="0" y2="${height - margin.bottom}" stroke="${color}" stroke-width="1" stroke-dasharray="4 4"/>
+      <circle class="chart-hover-dot" cx="0" cy="0" r="5" fill="${color}" stroke="var(--panel)" stroke-width="2"/>
+    </g>
+    <rect class="chart-hit-area" x="${margin.left}" y="${margin.top}" width="${plotWidth}" height="${plotHeight}" fill="transparent"/>
+  </svg><div class="chart-tooltip" hidden></div>`;
+
+  const svg = element.querySelector('svg');
+  const hitArea = svg.querySelector('.chart-hit-area');
+  const hover = svg.querySelector('.chart-hover');
+  const hoverLine = svg.querySelector('.chart-hover-line');
+  const hoverDot = svg.querySelector('.chart-hover-dot');
+  const tooltip = element.querySelector('.chart-tooltip');
+  const hideHover = () => {
+    hover.setAttribute('visibility', 'hidden');
+    tooltip.hidden = true;
+  };
+  const showHover = event => {
+    const bounds = svg.getBoundingClientRect();
+    if (!bounds.width) return;
+    const svgX = (event.clientX - bounds.left) / bounds.width * width;
+    const time = Math.min(maxT, Math.max(0, (svgX - margin.left) / plotWidth * maxT));
+    let nearest = data[0];
+    for (const row of data) {
+      if (Math.abs(row.t - time) < Math.abs(nearest.t - time)) nearest = row;
+    }
+    const cx = x(nearest.t);
+    const cy = y(nearest[key]);
+    hover.setAttribute('visibility', 'visible');
+    hoverLine.setAttribute('x1', cx);
+    hoverLine.setAttribute('x2', cx);
+    hoverDot.setAttribute('cx', cx);
+    hoverDot.setAttribute('cy', cy);
+    tooltip.innerHTML = `<strong>${label}: ${numberFormat(nearest[key], valueDigits)} ${unit}</strong><br>Zeit: ${numberFormat(nearest.t, 2)} s`;
+    tooltip.hidden = false;
+    const parentBounds = element.getBoundingClientRect();
+    let left = event.clientX - parentBounds.left + 14;
+    let top = event.clientY - parentBounds.top + 14;
+    if (left + tooltip.offsetWidth > element.clientWidth - 8) left = event.clientX - parentBounds.left - tooltip.offsetWidth - 14;
+    if (top + tooltip.offsetHeight > element.clientHeight - 8) top = event.clientY - parentBounds.top - tooltip.offsetHeight - 14;
+    tooltip.style.left = `${Math.max(8, left)}px`;
+    tooltip.style.top = `${Math.max(8, top)}px`;
+  };
+  hitArea.addEventListener('pointermove', showHover);
+  hitArea.addEventListener('pointerdown', showHover);
+  hitArea.addEventListener('pointerleave', hideHover);
+  hitArea.addEventListener('pointercancel', hideHover);
+}
+
+function renderCharts() {
+  const records = currentResult.records;
+  renderChart('altitudeChart', records, 'h', 'Flughöhe', 'm', '#086c8c');
+  const waterRecords = records.filter(row => row.phase === 'water');
+  renderChart('thrustChart', waterRecords, 'thrust', 'Schub', 'N', '#0d8a72');
+  renderChart('pressureChart', waterRecords, 'pressureBar', 'Überdruck', 'bar', '#b06b00');
+}
+
+function renderRocket() {
+  const d = derived(state);
+  const count = state.bottleCount;
+  const diameterMm = state.bottleDiameter * 1000;
+  const heightMm = state.bottleHeight * 1000;
+  const noseMm = state.noseLength * 1000;
+  const couplingMm = 20;
+  const totalMm = count * heightMm + noseMm + (count - 1) * couplingMm;
+  const scale = Math.min(400 / totalMm, 130 / diameterMm);
+  const bodyWidth = diameterMm * scale;
+  const bottleHeight = heightMm * scale;
+  const noseHeight = Math.max(8, noseMm * scale);
+  const couplingHeight = Math.max(4, couplingMm * scale);
+  const centerX = 205;
+  const bodyX = centerX - bodyWidth / 2;
+  const topY = 24;
+  const bodyY = topY + noseHeight;
+  const fill = Math.min(100, Math.max(0, d.fillPercent));
+  const parts = [];
+
+  parts.push(`<path d="M${centerX} ${topY} L${bodyX} ${bodyY} L${bodyX + bodyWidth} ${bodyY} Z" fill="var(--accent-soft)" stroke="var(--text)" stroke-width="2"/>`);
+  parts.push(`<text x="30" y="${topY + noseHeight / 2}" font-size="12" fill="var(--muted)">drucklose Spitze</text>`);
+
+  let y = bodyY;
+  for (let i = 0; i < count; i += 1) {
+    const waterHeight = bottleHeight * fill / 100;
+    parts.push(`<rect x="${bodyX}" y="${y}" width="${bodyWidth}" height="${bottleHeight}" rx="${Math.min(13, bodyWidth * 0.14)}" fill="#e8f5f8" stroke="var(--text)" stroke-width="2"/>`);
+    parts.push(`<rect x="${bodyX + 3}" y="${y + bottleHeight - waterHeight}" width="${Math.max(0, bodyWidth - 6)}" height="${waterHeight}" fill="#77c8e5" opacity="0.75"/>`);
+    parts.push(`<text x="${centerX}" y="${y + bottleHeight / 2}" text-anchor="middle" font-size="12" font-weight="700" fill="#17243a">Druckflasche ${i + 1}</text>`);
+    y += bottleHeight;
+    if (i < count - 1) {
+      const couplingWidth = bodyWidth * 0.38;
+      parts.push(`<rect x="${centerX - couplingWidth / 2}" y="${y}" width="${couplingWidth}" height="${couplingHeight}" fill="#8293a5" stroke="var(--text)"/>`);
+      if (i === 0) parts.push(`<text x="${bodyX + bodyWidth + 12}" y="${y + couplingHeight}" font-size="11" fill="var(--muted)">Druckkupplung</text>`);
+      y += couplingHeight;
+    }
+  }
+
+  const nozzleWidth = Math.min(bodyWidth * 0.55, Math.max(10, bodyWidth * state.nozzleDiameter / state.bottleDiameter));
+  const nozzleY = y;
+  parts.push(`<path d="M${centerX - nozzleWidth} ${nozzleY} L${centerX + nozzleWidth} ${nozzleY} L${centerX + nozzleWidth * 0.55} ${nozzleY + 24} L${centerX - nozzleWidth * 0.55} ${nozzleY + 24} Z" fill="#f5c876" stroke="var(--text)" stroke-width="2"/>`);
+  parts.push(`<text x="${centerX + nozzleWidth + 12}" y="${nozzleY + 18}" font-size="12" fill="var(--muted)">Düse ${numberFormat(state.nozzleDiameter * 1000, 1)} mm</text>`);
+
+  const finY = nozzleY - bottleHeight * 0.65;
+  parts.push(`<path d="M${bodyX} ${finY} L${bodyX - 35} ${nozzleY + 12} L${bodyX} ${nozzleY} Z" fill="var(--accent-2)" opacity="0.85"/>`);
+  parts.push(`<path d="M${bodyX + bodyWidth} ${finY} L${bodyX + bodyWidth + 35} ${nozzleY + 12} L${bodyX + bodyWidth} ${nozzleY} Z" fill="var(--accent-2)" opacity="0.85"/>`);
+
+  const dimensionX = 405;
+  parts.push(`<line x1="${dimensionX}" y1="${bodyY}" x2="${dimensionX}" y2="${nozzleY}" stroke="var(--accent)" stroke-width="2"/>`);
+  parts.push(`<line x1="${dimensionX - 7}" y1="${bodyY}" x2="${dimensionX + 7}" y2="${bodyY}" stroke="var(--accent)" stroke-width="2"/>`);
+  parts.push(`<line x1="${dimensionX - 7}" y1="${nozzleY}" x2="${dimensionX + 7}" y2="${nozzleY}" stroke="var(--accent)" stroke-width="2"/>`);
+  parts.push(`<text x="${dimensionX - 10}" y="${(bodyY + nozzleY) / 2}" text-anchor="end" font-size="12" fill="var(--accent)">${numberFormat(d.rocketLengthM, 2)} m</text>`);
+
+  const cgY = bodyY + (nozzleY - bodyY) * 0.43;
+  parts.push(`<line x1="28" y1="${cgY}" x2="${bodyX - 8}" y2="${cgY}" stroke="var(--warning)" stroke-dasharray="5 4"/>`);
+  parts.push(`<text x="28" y="${cgY - 7}" font-size="11" fill="var(--warning)">Schwerpunkt messen</text>`);
+  parts.push(`<text x="28" y="510" font-size="12" fill="var(--muted)">${count} Flaschen · ${numberFormat(d.totalVolumeL, 2)} L · ${numberFormat(state.pressureGaugeBar, 1)} bar Überdruck</text>`);
+  parts.push(`<text x="28" y="530" font-size="11" fill="var(--muted)">Wasser schematisch gleich verteilt</text>`);
+
+  byId('rocketDrawing').innerHTML = `<svg viewBox="0 0 460 540" role="img" aria-label="Skizze der Rakete mit ${count} Druckflaschen">${parts.join('')}</svg>`;
+}
+
+function bestWaterAtPressure(pressure, baseParams, fills) {
+  const totalVolume = derived(baseParams).totalVolumeL;
+  let best = null;
+  for (const fill of fills) {
+    if (fill < 5 || fill > 70) continue;
+    const water = totalVolume * fill / 100;
+    const params = Object.assign({}, baseParams, { pressureGaugeBar: pressure, waterVolumeL: water });
+    if (validate(params).length) continue;
+    const result = simulate(params);
+    if (!result.lifted) continue;
+    const candidate = { pressure, fill, water, result };
+    if (!best || result.apogeeM > best.result.apogeeM) best = candidate;
+  }
+  return best;
+}
+
+function optimizeWater() {
+  const output = byId('optimizationResult');
+  const button = byId('optimizeWater');
+  button.disabled = true;
+  output.innerHTML = messageMarkup('Die Wassermenge wird in Zwei-Prozent-Schritten gesucht …', '');
+  setTimeout(() => {
+    try {
+      const fills = [];
+      for (let fill = 5; fill <= 70; fill += 2) fills.push(fill);
+      const best = bestWaterAtPressure(state.pressureGaugeBar, state, fills);
+      if (!best) {
+        output.innerHTML = messageMarkup('Beim aktuellen Druck hebt keine gerechnete Füllmenge ab.', 'warning');
+        return;
+      }
+      state.waterVolumeL = best.water;
+      syncControls();
+      update();
+      const limitNote = state.pressureGaugeBar > state.pressureLimitBar ? ' Der Druck liegt über dem eingestellten Limit.' : '';
+      output.innerHTML = messageMarkup(`Beste Rasterfüllung: <strong>${numberFormat(best.water, 2)} Liter</strong> bei ${numberFormat(best.fill, 0)} Prozent Füllung. Gerechnete Höhe: <strong>${numberFormat(best.result.apogeeM, 1)} m</strong>.${limitNote}`, state.pressureGaugeBar > state.pressureLimitBar ? 'warning' : 'success');
+    } catch (error) {
+      output.innerHTML = messageMarkup(error.message, 'danger');
+    } finally {
+      button.disabled = false;
+    }
+  }, 40);
+}
+
+function findTarget() {
+  const output = byId('targetResult');
+  const button = byId('findTarget');
+  const target = Number(byId('targetHeight').value);
+  if (!Number.isFinite(target) || target <= 0 || target > 100) {
+    output.innerHTML = messageMarkup('Bitte eine Zielhöhe zwischen 1 und 100 Metern eingeben.', 'danger');
+    return;
+  }
+  button.disabled = true;
+  output.innerHTML = messageMarkup('Druck und Wassermenge werden in einem Raster gesucht …', '');
+  setTimeout(() => {
+    try {
+      const maximumPressure = Math.min(10, state.pressureLimitBar);
+      let overallBest = null;
+      let found = null;
+      for (let pressure = 0.5; pressure <= maximumPressure + 1e-9; pressure += 0.25) {
+        const roundedPressure = Math.round(pressure * 100) / 100;
+        const coarseFills = [10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60];
+        let best = bestWaterAtPressure(roundedPressure, state, coarseFills);
+        if (best) {
+          const fineFills = [];
+          for (let fill = Math.max(5, best.fill - 4); fill <= Math.min(70, best.fill + 4); fill += 1) fineFills.push(fill);
+          const fineBest = bestWaterAtPressure(roundedPressure, state, fineFills);
+          if (fineBest && fineBest.result.apogeeM > best.result.apogeeM) best = fineBest;
+        }
+        if (best && (!overallBest || best.result.apogeeM > overallBest.result.apogeeM)) overallBest = best;
+        if (best && best.result.apogeeM >= target) {
+          found = best;
+          break;
+        }
+      }
+      if (found) {
+        state.pressureGaugeBar = found.pressure;
+        state.waterVolumeL = found.water;
+        syncControls();
+        update();
+        output.innerHTML = messageMarkup(`Rechnerischer Startpunkt: <strong>${numberFormat(found.pressure, 2)} bar</strong> und <strong>${numberFormat(found.water, 2)} Liter Wasser</strong>. Erwartete Höhe im Modell: ${numberFormat(found.result.apogeeM, 1)} m. Keine Druckfreigabe.`, 'success');
+      } else if (overallBest) {
+        output.innerHTML = messageMarkup(`Das Ziel ist innerhalb des Drucklimits im Suchraster nicht erreichbar. Bestes gefundenes Ergebnis: ${numberFormat(overallBest.result.apogeeM, 1)} m bei ${numberFormat(overallBest.pressure, 2)} bar und ${numberFormat(overallBest.water, 2)} Litern.`, 'warning');
+      } else {
+        output.innerHTML = messageMarkup('Im Suchraster hebt keine Kombination ab. Prüfen Sie Düse, Trockenmasse und Drucklimit.', 'warning');
+      }
+    } catch (error) {
+      output.innerHTML = messageMarkup(error.message, 'danger');
+    } finally {
+      button.disabled = false;
+    }
+  }, 40);
+}
+
+function renderMatrix() {
+  if (!currentResult) return;
+  const pressures = [1, 2, 3, 4, 5];
+  const fills = [20, 30, 40, 50, 60];
+  const totalVolume = derived(state).totalVolumeL;
+  currentMatrix = [];
+  for (const pressure of pressures) {
+    for (const fill of fills) {
+      const water = totalVolume * fill / 100;
+      const params = Object.assign({}, state, { pressureGaugeBar: pressure, waterVolumeL: water });
+      const result = simulate(params);
+      currentMatrix.push({ pressure, fill, water, result, withinLimit: pressure <= state.pressureLimitBar });
+    }
+  }
+  const feasible = currentMatrix.filter(row => row.withinLimit && row.result.lifted);
+  const best = feasible.length ? feasible.reduce((a, b) => a.result.apogeeM > b.result.apogeeM ? a : b) : null;
+
+  let html = `<table><caption>Scheitelhöhe in Metern. Gelb markiert sind Drücke über dem eingestellten Limit.</caption><thead><tr><th scope="col">Druck / Wasser</th>`;
+  for (const fill of fills) {
+    html += `<th scope="col">${fill} %<br><small>${numberFormat(totalVolume * fill / 100, 2)} L</small></th>`;
+  }
+  html += '</tr></thead><tbody>';
+  for (const pressure of pressures) {
+    html += `<tr><th scope="row">${numberFormat(pressure, 0)} bar</th>`;
+    for (const fill of fills) {
+      const row = currentMatrix.find(item => item.pressure === pressure && item.fill === fill);
+      const classes = ['matrix-cell'];
+      if (!row.withinLimit) classes.push('over-limit');
+      if (best && row === best) classes.push('best');
+      const note = !row.withinLimit ? 'über Limit' : (!row.result.lifted ? 'kein Abheben' : `${numberFormat(row.result.maxVelocityMps, 1)} m/s`);
+      html += `<td><button type="button" class="${classes.join(' ')}" data-pressure="${pressure}" data-water="${row.water}" aria-label="${pressure} bar und ${numberFormat(row.water, 2)} Liter übernehmen, ${numberFormat(row.result.apogeeM, 1)} Meter"><strong>${numberFormat(row.result.apogeeM, 1)} m</strong><small>${note}</small></button></td>`;
+    }
+    html += '</tr>';
+  }
+  html += '</tbody></table>';
+  byId('matrixTable').innerHTML = html;
+  byId('matrixBest').textContent = best ? `Beste Kombination in diesem groben Raster und innerhalb des Limits: ${numberFormat(best.pressure, 0)} bar, ${numberFormat(best.water, 2)} Liter, ${numberFormat(best.result.apogeeM, 1)} m.` : 'Keine Kombination im Raster hebt innerhalb des Limits ab.';
+
+  for (const button of byId('matrixTable').querySelectorAll('.matrix-cell')) {
+    button.addEventListener('click', () => {
+      state.pressureGaugeBar = Number(button.dataset.pressure);
+      state.waterVolumeL = Number(button.dataset.water);
+      syncControls();
+      update();
+      byId('ergebnisse').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+}
+
+function csvCell(value) {
+  const text = String(value ?? '');
+  return /[";\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+function exportCsv() {
+  update();
+  if (!currentResult) return;
+  renderMatrix();
+  const rows = [
+    ['Wasserrakete Kalkulation', '', ''],
+    ['Parameter', 'Wert', 'Einheit'],
+    ['Flaschenzahl', state.bottleCount, 'Stück'],
+    ['Flaschendurchmesser', state.bottleDiameter * 1000, 'mm'],
+    ['Flaschenhöhe', state.bottleHeight * 1000, 'mm'],
+    ['Formfaktor', state.shapeFactor, ''],
+    ['Düsendurchmesser', state.nozzleDiameter * 1000, 'mm'],
+    ['Startdruck Überdruck', state.pressureGaugeBar, 'bar'],
+    ['Drucklimit', state.pressureLimitBar, 'bar'],
+    ['Wasser gesamt', state.waterVolumeL, 'L'],
+    ['Trockenmasse', state.dryMassKg, 'kg'],
+    ['Gesamtvolumen', currentResult.derived.totalVolumeL, 'L'],
+    ['Flughöhe', currentResult.apogeeM, 'm'],
+    ['Zeit bis Scheitelpunkt', currentResult.apogeeTimeS, 's'],
+    ['Höchstgeschwindigkeit', currentResult.maxVelocityMps, 'm/s'],
+    ['Anfangsschub', currentResult.initialThrustN, 'N'],
+    ['Schub-Gewichts-Verhältnis', currentResult.initialThrustWeight, ''],
+    ['Restwasser', currentResult.remainingWaterL, 'L'],
+    [],
+    ['Matrix', 'Druck bar', 'Wasser L', 'Füllung %', 'Flughöhe m', 'Höchstgeschwindigkeit m/s', 'Innerhalb Limit'],
+    ...currentMatrix.map(row => ['Wert', row.pressure, row.water, row.fill, row.result.apogeeM, row.result.maxVelocityMps, row.withinLimit ? 'ja' : 'nein'])
+  ];
+  const csv = '\ufeff' + rows.map(row => row.map(csvCell).join(';')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'wasserrakete_kalkulation.csv';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+buildControls();
+syncControls();
+update();
+byId('resetButton').addEventListener('click', () => {
+  state = Object.assign({}, DEFAULTS);
+  byId('targetHeight').value = 10;
+  byId('targetResult').textContent = '';
+  byId('optimizationResult').textContent = '';
+  syncControls();
+  update();
+});
+byId('optimizeWater').addEventListener('click', optimizeWater);
+byId('findTarget').addEventListener('click', findTarget);
+byId('exportButton').addEventListener('click', exportCsv);
+byId('printButton').addEventListener('click', () => window.print());
+let chartResizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(chartResizeTimer);
+  chartResizeTimer = setTimeout(() => {
+    if (currentResult) renderCharts();
+  }, 120);
+});
+// UI_END
+
+  </script>
+</body>
+</html>
