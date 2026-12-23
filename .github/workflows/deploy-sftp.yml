@@ -51,15 +51,15 @@ jobs:
           done
 
       - name: Dateien per SFTP hochladen
-        uses: appleboy/scp-action@v1
+        uses: eiserv/easySFTP@v3
         with:
           host: ${{ vars.SFTP_HOST }}
           port: ${{ vars.SFTP_PORT }}
           username: ${{ secrets.SFTP_USERNAME }}
           password: ${{ secrets.SFTP_PASSWORD }}
-          fingerprint: ${{ vars.SFTP_FINGERPRINT }}
-          source: "deploy"
+          host-key: ${{ vars.SFTP_FINGERPRINT }}
+          source: deploy
           target: ${{ vars.SFTP_DIR }}
-          tar_tmp_path: ${{ vars.SFTP_DIR }}/
-          strip_components: 1
-          overwrite: true
+          mode: overlay
+          dry-run: true
+          log-level: verbose
