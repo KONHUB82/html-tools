@@ -1,0 +1,63 @@
+name: HTML Tools per SFTP bereitstellen
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Deployment-Secrets prüfen
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_PORT: ${{ secrets.SFTP_PORT }}
+          SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_DIR: ${{ secrets.SFTP_DIR }}
+          SFTP_FINGERPRINT: ${{ secrets.SFTP_FINGERPRINT }}
+        run: |
+          for name in SFTP_HOST SFTP_PORT SFTP_USERNAME SFTP_PASSWORD SFTP_DIR SFTP_FINGERPRINT; do
+            if [ -z "${!name}" ]; then
+              echo "Fehlender GitHub Secret: $name"
+              exit 1
+            fi
+          done
+          case "$SFTP_FINGERPRINT" in
+            SHA256:*) ;;
+            *)
+              echo "SFTP_FINGERPRINT muss mit SHA256: beginnen."
+              exit 1
+              ;;
+          esac
+
+      - name: Deployment-Dateien vorbereiten
+        run: |
+          mkdir -p deploy
+          cp index.html deploy/index.html
+          for dir in */; do
+            if [ "$dir" != "deploy/" ]; then
+              cp -r -- "$dir" deploy/
+            fi
+          done
+
+      - name: Dateien per SFTP hochladen
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.SFTP_HOST }}
+          port: ${{ secrets.SFTP_PORT }}
+          username: ${{ secrets.SFTP_USERNAME }}
+          password: ${{ secrets.SFTP_PASSWORD }}
+          fingerprint: ${{ secrets.SFTP_FINGERPRINT }}
+          source: "deploy"
+          target: ${{ secrets.SFTP_DIR }}
+          strip_components: 1
+          overwrite: true
