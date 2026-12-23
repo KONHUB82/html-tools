@@ -61,5 +61,5 @@ jobs:
           source: deploy
           target: ${{ vars.SFTP_DIR }}
           mode: overlay
-          dry-run: true
+          dry-run: false
           log-level: verbose
