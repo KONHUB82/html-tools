@@ -60,5 +60,6 @@ jobs:
           fingerprint: ${{ vars.SFTP_FINGERPRINT }}
           source: "deploy"
           target: ${{ vars.SFTP_DIR }}
+          tar_tmp_path: ${{ vars.SFTP_DIR }}/
           strip_components: 1
           overwrite: true
