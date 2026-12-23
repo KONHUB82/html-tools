@@ -12,18 +12,19 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment: "SFTP 1&1"
     steps:
       - name: Repository auschecken
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Deployment-Secrets prüfen
         env:
-          SFTP_HOST: ${{ secrets.SFTP_HOST }}
-          SFTP_PORT: ${{ secrets.SFTP_PORT }}
+          SFTP_HOST: ${{ vars.SFTP_HOST }}
+          SFTP_PORT: ${{ vars.SFTP_PORT }}
           SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
-          SFTP_DIR: ${{ secrets.SFTP_DIR }}
-          SFTP_FINGERPRINT: ${{ secrets.SFTP_FINGERPRINT }}
+          SFTP_DIR: ${{ vars.SFTP_DIR }}
+          SFTP_FINGERPRINT: ${{ vars.SFTP_FINGERPRINT }}
         run: |
           for name in SFTP_HOST SFTP_PORT SFTP_USERNAME SFTP_PASSWORD SFTP_DIR SFTP_FINGERPRINT; do
             if [ -z "${!name}" ]; then
@@ -52,12 +53,12 @@ jobs:
       - name: Dateien per SFTP hochladen
         uses: appleboy/scp-action@v1
         with:
-          host: ${{ secrets.SFTP_HOST }}
-          port: ${{ secrets.SFTP_PORT }}
+          host: ${{ vars.SFTP_HOST }}
+          port: ${{ vars.SFTP_PORT }}
           username: ${{ secrets.SFTP_USERNAME }}
           password: ${{ secrets.SFTP_PASSWORD }}
-          fingerprint: ${{ secrets.SFTP_FINGERPRINT }}
+          fingerprint: ${{ vars.SFTP_FINGERPRINT }}
           source: "deploy"
-          target: ${{ secrets.SFTP_DIR }}
+          target: ${{ vars.SFTP_DIR }}
           strip_components: 1
           overwrite: true
